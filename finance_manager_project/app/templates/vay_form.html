@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block content %}
+<h3>{% if action=='add' %}Thêm khoản{% else %}Sửa khoản{% endif %}</h3>
+<form method="post">
+  <input type="hidden" name="kind" value="{{ kind if kind else ( 'no' if item and item.__class__.__name__=='KhoanNo' else 'vay') }}">
+  <div class="mb-3"><label>Tên</label><input name="ten" class="form-control" value="{{ item.tenkhoanvay if item and item.__class__.__name__=='KhoanVay' else (item.tenkhoanno if item and item.__class__.__name__=='KhoanNo' else '') }}" required></div>
+  <div class="mb-3"><label>Số tiền</label><input name="so_tien" class="form-control" value="{{ item.so_tien if item else '' }}" required></div>
+  <div class="mb-3"><label>Lãi suất (%)</label><input name="lai_suat" class="form-control" value="{{ item.lai_suat if item else '' }}"></div>
+  <div class="mb-3"><label>Ngày bắt đầu</label><input type="date" name="ngay_bat_dau" class="form-control" value="{{ item.ngay_vay if item and item.__class__.__name__=='KhoanVay' else (item.ngay_cho_no if item and item.__class__.__name__=='KhoanNo' else '') }}" required></div>
+  <div class="mb-3"><label>Ngày kết thúc</label><input type="date" name="ngay_ket_thuc" class="form-control" value="{{ item.ngay_tra if item and item.__class__.__name__=='KhoanVay' else (item.ngay_thu_no if item and item.__class__.__name__=='KhoanNo' else '') }}"></div>
+  <div class="mb-3"><label>Trạng thái</label>
+    <select name="trang_thai" class="form-control">
+      <option value="chua tra" {% if item and (item.trang_thai=='chua tra') %}selected{% endif %}>chua tra</option>
+      <option value="da tra" {% if item and (item.trang_thai=='da tra') %}selected{% endif %}>da tra</option>
+    </select>
+  </div>
+  <div class="mb-3"><label>Ghi chú</label><textarea name="ghi_chu" class="form-control">{{ item.ghi_chu if item else '' }}</textarea></div>
+  <button class="btn btn-primary">Lưu</button>
+</form>
+{% endblock %}

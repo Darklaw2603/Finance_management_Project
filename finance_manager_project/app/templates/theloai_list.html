@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block content %}
+<h3>Thể loại</h3>
+<a class="btn btn-primary mb-2" href="{{ url_for('theloai.add') }}">Thêm thể loại</a>
+<table class="table">
+  <thead><tr><th>ID</th><th>Tên</th><th>Loại</th><th>Hành động</th></tr></thead>
+  <tbody>
+    {% for it in items %}
+    <tr>
+      <td>{{ it.id }}</td>
+      <td>{{ it.tentheloai }}</td>
+      <td>{{ it.loai }}</td>
+      <td>
+        <a class="btn btn-sm btn-warning" href="{{ url_for('theloai.edit', id=it.id) }}">Sửa</a>
+        <form method="post" action="{{ url_for('theloai.delete', id=it.id) }}" style="display:inline">
+          <button class="btn btn-sm btn-danger">Xóa</button>
+        </form>
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

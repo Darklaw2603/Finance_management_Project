@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block content %}
+<h3>{% if action=='add' %}Thêm thể loại{% else %}Sửa thể loại{% endif %}</h3>
+<form method="post">
+  <div class="mb-3"><label>Tên thể loại</label>
+    <input class="form-control" name="tentheloai" value="{{ item.tentheloai if item else '' }}" required>
+  </div>
+  <div class="mb-3">
+    <label>Loại</label>
+    <select name="loai" class="form-control">
+      <option value="thu" {% if item and item.loai=='thu' %}selected{% endif %}>thu</option>
+      <option value="chi" {% if item and item.loai=='chi' %}selected{% endif %}>chi</option>
+      <option value="vay" {% if item and item.loai=='vay' %}selected{% endif %}>vay</option>
+      <option value="no" {% if item and item.loai=='no' %}selected{% endif %}>no</option>
+    </select>
+  </div>
+  <button class="btn btn-primary">Lưu</button>
+</form>
+{% endblock %}

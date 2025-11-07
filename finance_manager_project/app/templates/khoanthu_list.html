@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block content %}
+<h3>Khoản thu</h3>
+<a class="btn btn-primary mb-2" href="{{ url_for('thu.add') }}">Thêm khoản thu</a>
+<table class="table">
+<thead><tr><th>Ngày</th><th>Tên</th><th>Số tiền</th><th>Thể loại</th><th>Ghi chú</th><th>Hành động</th></tr></thead>
+<tbody>
+  {% for it in items %}
+  <tr>
+    <td>{{ it.ngay_thu }}</td>
+    <td>{{ it.tenkhoanthu }}</td>
+    <td>{{ it.so_tien }}</td>
+    <td>{% if it.theloai_id %}{{ it.theloai_id }}{% endif %}</td>
+    <td>{{ it.ghi_chu }}</td>
+    <td>
+      <a class="btn btn-sm btn-warning" href="{{ url_for('thu.edit', id=it.id) }}">Sửa</a>
+      <form method="post" action="{{ url_for('thu.delete', id=it.id) }}" style="display:inline">
+        <button class="btn btn-sm btn-danger">Xóa</button>
+      </form>
+    </td>
+  </tr>
+  {% endfor %}
+</tbody>
+</table>
+{% endblock %}

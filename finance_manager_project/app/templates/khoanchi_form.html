@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block content %}
+<h3>{% if action=='add' %}Thêm Khoản Chi{% else %}Sửa Khoản Chi{% endif %}</h3>
+<form method="post">
+  <div class="mb-3"><label>Tên</label><input name="tenkhoanchi" class="form-control" value="{{ item.tenkhoanchi if item else '' }}" required></div>
+  <div class="mb-3"><label>Số tiền</label><input name="so_tien" class="form-control" value="{{ item.so_tien if item else '' }}" required></div>
+  <div class="mb-3"><label>Ngày</label><input type="date" name="ngay_chi" class="form-control" value="{{ item.ngay_chi if item else '' }}" required></div>
+  <div class="mb-3"><label>Thể loại</label>
+    <select name="theloai_id" class="form-control">
+      <option value="">--Chọn--</option>
+      {% for t in theloais %}
+        <option value="{{ t.id }}" {% if item and item.theloai_id==t.id %}selected{% endif %}>{{ t.tentheloai }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="mb-3"><label>Ghi chú</label><textarea name="ghi_chu" class="form-control">{{ item.ghi_chu if item else '' }}</textarea></div>
+  <button class="btn btn-primary">Lưu</button>
+</form>
+{% endblock %}

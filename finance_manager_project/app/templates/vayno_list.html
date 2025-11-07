@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block content %}
+<h3>Khoản vay / Khoản nợ</h3>
+<a class="btn btn-primary mb-2" href="{{ url_for('vayno.list_all') }}">Làm mới</a>
+<div class="row">
+  <div class="col-md-6">
+    <h5>Khoản vay</h5>
+    <a class="btn btn-sm btn-success mb-2" href="{{ url_for('vayno.add') }}?type=vay">Thêm khoản vay</a>
+    <table class="table">
+      <thead><tr><th>Ngày vay</th><th>Tên</th><th>Số tiền</th><th>Trạng thái</th><th>Hành động</th></tr></thead>
+      <tbody>
+        {% for v in vay %}
+        <tr>
+          <td>{{ v.ngay_vay }}</td>
+          <td>{{ v.tenkhoanvay }}</td>
+          <td>{{ v.so_tien }}</td>
+          <td>{{ v.trang_thai }}</td>
+          <td>
+            <a class="btn btn-sm btn-warning" href="{{ url_for('vayno.edit', id=v.id) }}">Sửa</a>
+            <form method="post" action="{{ url_for('vayno.delete', id=v.id) }}" style="display:inline">
+              <button class="btn btn-sm btn-danger">Xóa</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+        {% if not vay %}<tr><td colspan="5">Không có khoản vay</td></tr>{% endif %}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="col-md-6">
+    <h5>Khoản nợ</h5>
+    <a class="btn btn-sm btn-success mb-2" href="{{ url_for('vayno.add') }}?type=no">Thêm khoản nợ</a>
+    <table class="table">
+      <thead><tr><th>Ngày cho nợ</th><th>Tên</th><th>Số tiền</th><th>Trạng thái</th><th>Hành động</th></tr></thead>
+      <tbody>
+        {% for n in no %}
+        <tr>
+          <td>{{ n.ngay_cho_no }}</td>
+          <td>{{ n.tenkhoanno }}</td>
+          <td>{{ n.so_tien }}</td>
+          <td>{{ n.trang_thai }}</td>
+          <td>
+            <a class="btn btn-sm btn-warning" href="{{ url_for('vayno.edit', id=n.id) }}">Sửa</a>
+            <form method="post" action="{{ url_for('vayno.delete', id=n.id) }}" style="display:inline">
+              <button class="btn btn-sm btn-danger">Xóa</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+        {% if not no %}<tr><td colspan="5">Không có khoản nợ</td></tr>{% endif %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

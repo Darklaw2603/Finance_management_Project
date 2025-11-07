@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+{% block content %}
+<h3>Thống kê nâng cao</h3>
+
+<div class="card mb-3 p-3">
+  <form id="filterForm" class="row g-2">
+    <div class="col-auto">
+      <label class="form-label">Từ</label>
+      <input type="date" id="start" name="start" class="form-control">
+    </div>
+    <div class="col-auto">
+      <label class="form-label">Đến</label>
+      <input type="date" id="end" name="end" class="form-control">
+    </div>
+    <div class="col-auto">
+      <label class="form-label">Phân theo</label>
+      <select id="gran" name="gran" class="form-control">
+        <option value="day" selected>Ngày</option>
+        <option value="month">Tháng</option>
+        <option value="year">Năm</option>
+      </select>
+    </div>
+    <div class="col-auto align-self-end">
+      <button id="btnLoad" class="btn btn-primary">Tải</button>
+    </div>
+  </form>
+</div>
+
+<div class="row">
+  <div class="col-md-8">
+    <h5>Biểu đồ Dòng: Tổng thu & tổng chi</h5>
+    <canvas id="lineChart"></canvas>
+    <h5 class="mt-4">Biểu đồ Cột: Tổng thu vs chi</h5>
+    <canvas id="barChart"></canvas>
+  </div>
+  <div class="col-md-4">
+    <h5>Phân loại Thu (Pie)</h5>
+    <canvas id="pieThu"></canvas>
+    <h5 class="mt-4">Phân loại Chi (Pie)</h5>
+    <canvas id="pieChi"></canvas>
+  </div>
+</div>
+
+<script>
+async function fetchSummary(start, end, gran) {
+  const params = new URLSearchParams();
+  if (start) params.append('start', start);
+  if (end) params.append('end', end);
+  params.append('gran', gran || 'day');
+  const res = await fetch('{{ url_for("thongke.api_summary") }}?' + params.toString());
+  return res.json();
+}
+
+async function fetchPie(kind) {
+  const res = await fetch('{{ url_for("thongke.api_pie", kind="") }}' + kind);
+  return res.json();
+}
+
+let lineChart=null, barChart=null, pieThuChart=null, pieChiChart=null;
+
+function renderLine(labels, thu, chi) {
+  const ctx = document.getElementById('lineChart').getContext('2d');
+  if (lineChart) lineChart.destroy();
+  lineChart = new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: labels,
+      datasets: [
+        { label: 'Thu', data: thu, fill: false, tension:0.2 },
+        { label: 'Chi', data: chi, fill: false, tension:0.2 }
+      ]
+    },
+    options: { responsive:true }
+  });
+}
+
+function renderBar(labels, thu, chi) {
+  const ctx = document.getElementById('barChart').getContext('2d');
+  if (barChart) barChart.destroy();
+  barChart = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: labels,
+      datasets: [
+        { label: 'Thu', data: thu },
+        { label: 'Chi', data: chi }
+      ]
+    },
+    options: { responsive:true }
+  });
+}
+
+function renderPie(canvasId, labels, values, title) {
+  const ctx = document.getElementById(canvasId).getContext('2d');
+  if (canvasId==='pieThu' && pieThuChart) pieThuChart.destroy();
+  if (canvasId==='pieChi' && pieChiChart) pieChiChart.destroy();
+  const cfg = { type:'pie', data:{ labels:labels, datasets:[{ data: values }] }, options:{} };
+  if (canvasId==='pieThu') pieThuChart = new Chart(ctx, cfg);
+  else pieChiChart = new Chart(ctx, cfg);
+}
+
+document.getElementById('filterForm').addEventListener('submit', async (e)=>{
+  e.preventDefault();
+  const start = document.getElementById('start').value;
+  const end = document.getElementById('end').value;
+  const gran = document.getElementById('gran').value;
+  const data = await fetchSummary(start, end, gran);
+  renderLine(data.labels, data.thu, data.chi);
+  renderBar(data.labels, data.thu, data.chi);
+  const pieThu = await fetchPie('thu');
+  renderPie('pieThu', pieThu.labels, pieThu.values, 'Phân loại Thu');
+  const pieChi = await fetchPie('chi');
+  renderPie('pieChi', pieChi.labels, pieChi.values, 'Phân loại Chi');
+});
+
+document.addEventListener('DOMContentLoaded', async ()=>{
+  const end = new Date();
+  const start = new Date(); start.setDate(end.getDate()-30);
+  document.getElementById('start').value = start.toISOString().slice(0,10);
+  document.getElementById('end').value = end.toISOString().slice(0,10);
+  document.getElementById('gran').value = 'day';
+  document.getElementById('btnLoad').click();
+});
+</script>
+{% endblock %}
